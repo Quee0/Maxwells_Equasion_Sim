@@ -1,16 +1,11 @@
-#include <iostream>
-// #include <cstdlib>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "shader.h"
-#include "config.h"
+#include <iostream>
 #include <cmath>
 #include <fstream>
-#include <filesystem>
-
-int rand_range(int min, int max){
-    return rand() % (max - min + 1) + min;
-}
+#include "shader.h"
+#include "config.h"
+#include "vertex_buffer.h"
 
 int main()
 {
@@ -27,7 +22,6 @@ int main()
     gladLoadGL();
     glViewport(0, 0, conf::WIN_WIDTH, conf::WIN_HEIGHT);
 
-
     Shader shader(conf::VERTEX_SHADER_PATH, conf::FRAGMENT_SHADER_PATH);
     shader.unbind();
 
@@ -41,18 +35,16 @@ int main()
     
     float center_x = conf::WIN_WIDTH/2;
     float center_y = conf::WIN_HEIGHT/2;
-    
-    GLuint VBO, VAO;
-    glGenVertexArrays(1,&VAO);
-    glGenBuffers(1,&VBO);
 
+    vertex_buffer vbo(vertecies, sizeof(vertecies), GL_STATIC_DRAW);
+    vbo.unbind();
+    
+    GLuint VAO;
+    glGenVertexArrays(1,&VAO);
     glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertecies), vertecies, GL_STATIC_DRAW);
+
     glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE, 3*sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
     
     while(!glfwWindowShouldClose(window)){
@@ -60,6 +52,7 @@ int main()
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
+        vbo.bind();
         shader.bind();
         glBindVertexArray(VAO);
 

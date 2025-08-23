@@ -1,3 +1,4 @@
 .vscode/
 shaders/testshader.sh
 out.exe
+*.exe
