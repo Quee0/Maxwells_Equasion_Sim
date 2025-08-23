@@ -1,10 +1,9 @@
 #include "vertex_buffer.h"
 
-vertex_buffer::vertex_buffer(const void *data, unsigned int size, GLenum use)
+vertex_buffer::vertex_buffer()
 {
     glGenBuffers(1, &m_vbo);
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
-    load_data(data, size, use);
 }
 
 vertex_buffer::~vertex_buffer(){
@@ -12,7 +11,7 @@ vertex_buffer::~vertex_buffer(){
 }
 
 void vertex_buffer::load_data(const void *data, unsigned int size, GLenum use)
-{
+{   
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, size, data, use);
 }

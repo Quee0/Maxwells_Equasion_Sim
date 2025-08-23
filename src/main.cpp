@@ -3,9 +3,12 @@
 #include <iostream>
 #include <cmath>
 #include <fstream>
-#include "shader.h"
+
 #include "config.h"
+
+#include "shader.h"
 #include "vertex_buffer.h"
+#include "index_buffer.h"
 
 int main()
 {
@@ -27,36 +30,49 @@ int main()
 
     GLfloat vertecies[] = 
     {
-        -0.5f, -0.5f * float(sqrt(3)) / 3, 0.0f, // Lower left corner
-		0.5f, -0.5f * float(sqrt(3)) / 3, 0.0f, // Lower right corner
-		0.0f, 0.5f * float(sqrt(3)) * 2 / 3, 0.0f // Upper corner
-	};
+        -0.5f, -0.5f * float(sqrt(3)) / 3,
+		0.5f, -0.5f * float(sqrt(3)) / 3,
+		0.0f, 0.5f * float(sqrt(3)) * 2 / 3,
+        -0.5f, 0.7f
+    };
+
+    unsigned int indexes[] = 
+    {
+        0, 1, 2, 3, 2, 1
+    };
     
     
     float center_x = conf::WIN_WIDTH/2;
     float center_y = conf::WIN_HEIGHT/2;
 
-    vertex_buffer vbo(vertecies, sizeof(vertecies), GL_STATIC_DRAW);
-    vbo.unbind();
     
     GLuint VAO;
     glGenVertexArrays(1,&VAO);
     glBindVertexArray(VAO);
+    
+    vertex_buffer vbo;
+    vbo.load_data(&vertecies, sizeof(vertecies), GL_STATIC_DRAW);
+    vbo.bind();
 
-    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE, 3*sizeof(float), (void*)0);
+    index_buffer ibo;
+    ibo.load_data(&indexes, (sizeof(indexes) / sizeof(indexes[0])) );
+    ibo.bind();
+
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, 0);
     glEnableVertexAttribArray(0);
-    glBindVertexArray(0);
+    glBindVertexArray(VAO);
     
     while(!glfwWindowShouldClose(window)){
         
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        vbo.bind();
-        shader.bind();
         glBindVertexArray(VAO);
+        vbo.bind();
+        ibo.bind();
+        shader.bind();
 
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 
 
         glfwSwapBuffers(window);

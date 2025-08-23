@@ -7,10 +7,9 @@
 
 class vertex_buffer{
     private:
-        std::string m_path;
         unsigned int m_vbo;
     public:
-        vertex_buffer(const void *data, unsigned int size, GLenum use);
+        vertex_buffer();
         ~vertex_buffer();
 
         void load_data(const void *data, unsigned int size, GLenum use);
