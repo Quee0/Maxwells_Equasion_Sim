@@ -9,6 +9,7 @@
 #include "shader.h"
 #include "vertex_buffer.h"
 #include "index_buffer.h"
+#include "vertex_array.h"
 
 int main()
 {
@@ -45,29 +46,29 @@ int main()
     float center_x = conf::WIN_WIDTH/2;
     float center_y = conf::WIN_HEIGHT/2;
 
+    vertex_array vao;
+
+    vertex_buffer_layout layout;
+    layout.push<float>(2);
+
     
-    GLuint VAO;
-    glGenVertexArrays(1,&VAO);
-    glBindVertexArray(VAO);
     
     vertex_buffer vbo;
     vbo.load_data(&vertecies, sizeof(vertecies), GL_STATIC_DRAW);
     vbo.bind();
+    
+    vao.add_buffer(vbo,layout);
 
     index_buffer ibo;
     ibo.load_data(&indexes, (sizeof(indexes) / sizeof(indexes[0])) );
     ibo.bind();
-
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, 0);
-    glEnableVertexAttribArray(0);
-    glBindVertexArray(VAO);
     
     while(!glfwWindowShouldClose(window)){
         
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glBindVertexArray(VAO);
+        vao.bind();
         vbo.bind();
         ibo.bind();
         shader.bind();
