@@ -12,7 +12,7 @@ vertex_buffer::~vertex_buffer(){
 
 void vertex_buffer::load_data(const void *data, unsigned int size, GLenum use)
 {   
-    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+    bind();
     glBufferData(GL_ARRAY_BUFFER, size, data, use);
 }
 

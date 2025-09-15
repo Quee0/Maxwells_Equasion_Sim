@@ -46,7 +46,7 @@ class vertex_array{
         vertex_array();
         ~vertex_array();
         
-        void add_buffer(const vertex_buffer &vbo, const vertex_buffer_layout &layout);
+        void add_buffer(const vertex_buffer &vbo, const vertex_buffer_layout layout);
 
         void bind();
         void unbind();

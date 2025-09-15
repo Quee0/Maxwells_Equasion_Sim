@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 
-Shader::Shader(const std::string &vs_path, const std::string &fs_path)
+shader::shader(const std::string &vs_path, const std::string &fs_path)
 {
     std::string source_handler;
     const char* src;
@@ -33,22 +33,29 @@ Shader::Shader(const std::string &vs_path, const std::string &fs_path)
     glDeleteShader(fragment_shader);
 }
 
-Shader::~Shader()
+shader::~shader()
 {
     glDeleteProgram(m_shader_id);
 }
 
-void Shader::bind() const
+void shader::bind() const
 {
     glUseProgram(m_shader_id);
 }
 
-void Shader::unbind() const
+void shader::unbind() const
 {
     glUseProgram(0);
 }
 
-std::string Shader::recive_shader_file(std::string path)
+void shader::set_uniform_mat4(const char* name, const glm::mat4 &matrix)
+{
+    bind();
+    unsigned int matrix_id = glGetUniformLocation(m_shader_id, name);
+    glUniformMatrix4fv(matrix_id, 1, GL_FALSE, &matrix[0][0]);
+}
+
+std::string shader::recive_shader_file(std::string path)
 {
     std::ifstream file(path);
     std::string output = "";
@@ -68,7 +75,7 @@ std::string Shader::recive_shader_file(std::string path)
     return output;
 }
 
-void Shader::error_log(const unsigned int &id) const
+void shader::error_log(const unsigned int &id) const
 {
     int success;
     glGetShaderiv(id, GL_COMPILE_STATUS, &success);
@@ -76,6 +83,6 @@ void Shader::error_log(const unsigned int &id) const
     {
         char infoLog[512];
         glGetShaderInfoLog(id, 512, nullptr, infoLog);
-        std::cerr << "Shader compilation error:\n" << infoLog << std::endl;
+        std::cerr << "shader compilation error:\n" << infoLog << std::endl;
     }
 }

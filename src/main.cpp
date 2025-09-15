@@ -6,10 +6,7 @@
 
 #include "config.h"
 
-#include "shader.h"
-#include "vertex_buffer.h"
-#include "index_buffer.h"
-#include "vertex_array.h"
+#include "renderer.h"
 
 int main()
 {
@@ -26,55 +23,17 @@ int main()
     gladLoadGL();
     glViewport(0, 0, conf::WIN_WIDTH, conf::WIN_HEIGHT);
 
-    Shader shader(conf::VERTEX_SHADER_PATH, conf::FRAGMENT_SHADER_PATH);
-    shader.unbind();
-
-    GLfloat vertecies[] = 
-    {
-        -0.5f, -0.5f * float(sqrt(3)) / 3,
-		0.5f, -0.5f * float(sqrt(3)) / 3,
-		0.0f, 0.5f * float(sqrt(3)) * 2 / 3,
-        -0.5f, 0.7f
-    };
-
-    unsigned int indexes[] = 
-    {
-        0, 1, 2, 3, 2, 1
-    };
+    renderer rend(conf::VERTEX_SHADER_PATH, conf::FRAGMENT_SHADER_PATH);
     
-    
-    float center_x = conf::WIN_WIDTH/2;
-    float center_y = conf::WIN_HEIGHT/2;
+    rend.grid_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
 
-    vertex_array vao;
-
-    vertex_buffer_layout layout;
-    layout.push<float>(2);
-
-    
-    
-    vertex_buffer vbo;
-    vbo.load_data(&vertecies, sizeof(vertecies), GL_STATIC_DRAW);
-    vbo.bind();
-    
-    vao.add_buffer(vbo,layout);
-
-    index_buffer ibo;
-    ibo.load_data(&indexes, (sizeof(indexes) / sizeof(indexes[0])) );
-    ibo.bind();
-    
     while(!glfwWindowShouldClose(window)){
         
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        vao.bind();
-        vbo.bind();
-        ibo.bind();
-        shader.bind();
-
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
-
+        rend.grid_draw();
+        rend.draw();
 
         glfwSwapBuffers(window);
         glfwPollEvents();
