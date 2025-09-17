@@ -23,7 +23,7 @@ int main()
     gladLoadGL();
     glViewport(0, 0, conf::WIN_WIDTH, conf::WIN_HEIGHT);
 
-    renderer rend(conf::VERTEX_SHADER_PATH, conf::FRAGMENT_SHADER_PATH);
+    renderer rend(conf::VERTEX_GRID_SHADER_PATH, conf::FRAGMENT_GRID_SHADER_PATH);
     
     rend.grid_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
 
@@ -33,7 +33,6 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT);
 
         rend.grid_draw();
-        rend.draw();
 
         glfwSwapBuffers(window);
         glfwPollEvents();

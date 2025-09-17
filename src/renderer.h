@@ -10,27 +10,18 @@ class renderer{
     private:
         glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -1.0f, 1.0f);
 
-        shader m_shader;
-        shader m_grid_shader; // grid
+        shader m_grid_shader;
 
         //VAO'S
         vertex_array m_grid_va;
-        vertex_array m_va;
 
-
-        vertex_buffer m_vb;
-        index_buffer m_ib;
-
-        vertex_buffer m_grid_vb; // grid
-        index_buffer m_grid_ib; //grid
+        //IBO'S
+        index_buffer m_grid_ib;
         unsigned int m_grid_line_count;
 
     public:
         renderer(const char *vs_path, const char *fs_path);
-        // ~renderer();
 
         void grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
         void grid_draw();
-
-        void draw();
 };
