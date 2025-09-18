@@ -1,8 +1,17 @@
 #include "renderer.h"
 
-renderer::renderer(const char *vs_grid_path, const char *fs_grid_path)
-    : m_grid_shader(vs_grid_path, fs_grid_path)
+renderer::renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path)
+    : m_grid_shader(vs_grid_path, fs_grid_path), m_field_shader(vs_field_path, fs_field_path)
 {
+}
+
+void renderer::update_view(float (&new_translation)[2], float &new_rotation, float &new_scale)
+{
+    glm::mat4 model = glm::mat4(1.0f);
+    model = glm::translate(glm::mat4(1.0f), glm::vec3(new_translation[0], new_translation[1], 0.0f));
+    model = glm::rotate(model, glm::radians(new_rotation), glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::scale(model, glm::vec3(new_scale, new_scale, 1.0f));
+    view_mat = model;
 }
 
 void renderer::grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
@@ -43,7 +52,7 @@ void renderer::grid_init(const unsigned int &width, const unsigned int &height, 
     m_grid_ib.load_data(grid_ind.data(), m_grid_line_count);
     m_grid_ib.bind();
 
-    m_grid_shader.set_uniform_mat4("u_proj", proj_mat);
+    m_grid_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
     
     m_grid_shader.unbind();
     m_grid_va.unbind();
@@ -56,5 +65,17 @@ void renderer::grid_draw()
     m_grid_va.bind();
     m_grid_ib.bind();
     m_grid_shader.bind();
+    m_grid_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
     glDrawElements(GL_LINES, m_grid_line_count, GL_UNSIGNED_INT, nullptr);
+}
+
+void renderer::vector_field_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
+{
+    float vector_model[] = {
+        0.0f, 0.0f, 
+        0.0f, 1.0f
+    };
+
+    
+    
 }

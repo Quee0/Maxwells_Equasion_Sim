@@ -7,6 +7,8 @@ struct conf
     static constexpr const char *WIN_NAME = "Hello World!";
     static constexpr const char *VERTEX_SHADER_PATH = "../shaders/vs.sh";
     static constexpr const char *VERTEX_GRID_SHADER_PATH = "../shaders/vs_grid.sh";
+    static constexpr const char *VERTEX_FIELD_SHADER_PATH = "../shaders/vs_field.sh";
     static constexpr const char *FRAGMENT_SHADER_PATH = "../shaders/fs.sh";
     static constexpr const char *FRAGMENT_GRID_SHADER_PATH = "../shaders/fs_grid.sh";
+    static constexpr const char *FRAGMENT_FIELD_SHADER_PATH = "../shaders/fs_field.sh";
 };
