@@ -5,12 +5,12 @@ renderer::renderer(const char *vs_grid_path, const char *fs_grid_path, const cha
 {
 }
 
-void renderer::update_view(float (&new_translation)[2], float &new_rotation, float &new_scale)
+void renderer::update_view(camera_data &new_camera)
 {
     glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(glm::mat4(1.0f), glm::vec3(new_translation[0], new_translation[1], 0.0f));
-    model = glm::rotate(model, glm::radians(new_rotation), glm::vec3(0.0f, 0.0f, 1.0f));
-    model = glm::scale(model, glm::vec3(new_scale, new_scale, 1.0f));
+    model = glm::translate(glm::mat4(1.0f), glm::vec3(new_camera.translation[0], new_camera.translation[1], 0.0f));
+    model = glm::rotate(model, glm::radians(new_camera.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::scale(model, glm::vec3(new_camera.scale, new_camera.scale, 1.0f));
     view_mat = model;
 }
 

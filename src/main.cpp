@@ -41,9 +41,7 @@ int main()
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
     
-    float translation[2] = {0.0f, 0.0f};
-    float rotation = 0.0f;
-    float scale = 1.0f;
+    camera_data camera;
 
     while(!glfwWindowShouldClose(window)){
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -52,23 +50,23 @@ int main()
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
-        rend.update_view(translation, rotation, scale);
+        rend.update_view(camera);
         rend.grid_draw();
 
         ImGui::Begin("Camera settings");
-        ImGui::SliderFloat2("X, Y", translation, -800.0f, 800.0f);
-        ImGui::SliderFloat("Rotation", &rotation, 0.0f, 360.0f);
-        ImGui::SliderFloat("Scale", &scale, 0.1f, 10.0f);
+        ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
+        ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
+        ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
         ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
         ImGui::End();
 
         //KEYS
-        if (ImGui::IsKeyDown(ImGuiKey_UpArrow))         translation[1] -= 10.0f;
-        else if (ImGui::IsKeyDown(ImGuiKey_DownArrow))  translation[1] += 10.0f;
-        if (ImGui::IsKeyDown(ImGuiKey_RightArrow))      translation[0] -= 10.0f;
-        else if (ImGui::IsKeyDown(ImGuiKey_LeftArrow))  translation[0] += 10.0f;
-        if (io.MouseWheel > 0)                          scale += 0.1f;
-        if (io.MouseWheel < 0)                          scale -= 0.1f;
+        if (ImGui::IsKeyDown(ImGuiKey_UpArrow))         camera.translation[1] -= 10.0f;
+        else if (ImGui::IsKeyDown(ImGuiKey_DownArrow))  camera.translation[1] += 10.0f;
+        if (ImGui::IsKeyDown(ImGuiKey_RightArrow))      camera.translation[0] -= 10.0f;
+        else if (ImGui::IsKeyDown(ImGuiKey_LeftArrow))  camera.translation[0] += 10.0f;
+        if (io.MouseWheel > 0)                          camera.scale += 0.1f;
+        if (io.MouseWheel < 0)                          camera.scale -= 0.1f;
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

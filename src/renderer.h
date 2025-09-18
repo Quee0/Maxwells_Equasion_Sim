@@ -6,6 +6,14 @@
 #include "glm/gtc/matrix_transform.hpp"
 #include "vector"
 
+struct camera_data
+{
+    float translation[2] = {0.0f, 0.0f};
+    float rotation = 0.0f;
+    float scale = 1.0f;
+};
+
+
 class renderer{
     private:
         glm::mat4 view_mat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
@@ -25,7 +33,7 @@ class renderer{
     public:
         renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path);
 
-        void update_view(float (&new_translation)[2], float &new_rotation, float &new_scale);
+        void update_view(camera_data &new_camera);
 
         void grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
         void grid_draw();
