@@ -5,6 +5,7 @@
 #include <fstream>
 
 #include "config.h"
+#include "utils.h"
 
 #include "renderer.h"
 
@@ -32,7 +33,11 @@ int main()
     renderer rend(conf::VERTEX_GRID_SHADER_PATH, conf::FRAGMENT_GRID_SHADER_PATH, conf::VERTEX_FIELD_SHADER_PATH, conf::FRAGMENT_FIELD_SHADER_PATH);
     rend.grid_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
     rend.vector_field_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
-
+    rend.recalculate_vector_field(0,0);
+    
+    camera_data camera;
+    glm::vec2 mouse_pos;
+    
     //IMGUI SETUP
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -41,17 +46,20 @@ int main()
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
     
-    camera_data camera;
-
     while(!glfwWindowShouldClose(window)){
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
         glClear(GL_COLOR_BUFFER_BIT);
-
+        
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        
+        mouse_pos = utils::get_cursor_pos(window);
+        
         rend.update_view(camera);
         rend.grid_draw();
+        rend.recalculate_vector_field(mouse_pos.x,mouse_pos.y);
+        rend.vector_field_draw();
 
         ImGui::Begin("Camera settings");
         ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);

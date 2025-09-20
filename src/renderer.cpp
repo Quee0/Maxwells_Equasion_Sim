@@ -1,4 +1,5 @@
 #include "renderer.h"
+#include <iostream>
 
 renderer::renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path)
     : m_grid_shader(vs_grid_path, fs_grid_path), m_field_shader(vs_field_path, fs_field_path)
@@ -71,11 +72,102 @@ void renderer::grid_draw()
 
 void renderer::vector_field_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
 {
-    float vector_model[] = {
-        0.0f, 0.0f, 
-        0.0f, 1.0f
-    };
+    std::vector<mvector> new_vector_field_data;
 
+    mvector handler;
+    for(int i=0; i<=width; i+=w_density)
+    {
+        for(int j=0; j<=height; j+=h_density){
+            handler.pos[0] = i;
+            handler.pos[1] = j;
+            new_vector_field_data.push_back(handler);
+        }
+    }
+    m_vector_field_data = new_vector_field_data;
+}
+
+void renderer::recalculate_vector_field(const int &mx, const int &my)
+{
+    float q = 1e-20;
+    float px, py, Ex, Ey;
     
-    
+    float Ev;
+    float r[2];
+    float rv;
+
+    for(int i=0; i<m_vector_field_data.size(); i++){
+        px = m_vector_field_data.at(i).pos[0];
+        py = m_vector_field_data.at(i).pos[1];
+
+        r[0] = px - mx; r[1] = py - my;
+        rv = sqrt(std::pow(r[0],2) + std::pow(r[1],2));
+        Ev = (q)/(4*phys::pi*phys::eps0);
+
+        Ex = (Ev*r[0])/std::pow(rv,3);
+        Ey = (Ev*r[1])/std::pow(rv,3);
+
+        m_vector_field_data.at(i).E[0] = Ex;
+        m_vector_field_data.at(i).E[1] = Ey;
+    }
+
+    std::vector<float> new_vector_vertecies;
+    float angh = 0;
+    float strengthh = 0;
+    glm::mat4 roth;
+    glm::vec4 vroth;
+    glm::vec4 post_vroth;
+    float Pv, dot_prod, cosfi;
+
+    for (int i = 0; i < m_vector_field_data.size(); i++)
+    {
+        float Ex = m_vector_field_data.at(i).E[0];
+        float Ey = m_vector_field_data.at(i).E[1];
+
+        Ev = sqrt(std::pow(Ex, 2) + std::pow(Ey, 2));
+        Pv = sqrt(std::pow(vm::P2[0], 2) + std::pow(vm::P2[1], 2));
+        dot_prod = Ex*vm::P2[0] + Ey*vm::P2[1];
+
+        cosfi = dot_prod/(Pv*Ev);
+
+        if(my>m_vector_field_data.at(i).pos[1]){ angh = -acos(cosfi);}
+        else                                   { angh =  acos(cosfi);}
+        
+
+        
+        strengthh = Ev;
+        roth = glm::rotate(glm::mat4(1.0f), angh, glm::vec3(0.0f, 0.0f, 1.0f));
+        vroth = glm::vec4(vm::P2[0], vm::P2[1], 0.0f, 1.0f);
+        post_vroth = roth * vroth;
+        
+        new_vector_vertecies.push_back(vm::P1[0]+m_vector_field_data.at(i).pos[0]);
+        new_vector_vertecies.push_back(vm::P1[1]+m_vector_field_data.at(i).pos[1]);
+        new_vector_vertecies.push_back(strengthh/(7e5*q));
+        new_vector_vertecies.push_back(post_vroth.x+m_vector_field_data.at(i).pos[0]);
+        new_vector_vertecies.push_back(post_vroth.y+m_vector_field_data.at(i).pos[1]);
+        new_vector_vertecies.push_back(strengthh/(7e5*q));
+    }
+    m_vector_vertecies = new_vector_vertecies;
+
+    vertex_buffer field_vb;
+    vertex_buffer_layout layout;
+    layout.push<float>(2);
+    layout.push<float>(1);
+
+    field_vb.load_data(m_vector_vertecies.data(), m_vector_vertecies.size() * sizeof(float), GL_STATIC_DRAW);
+
+    m_field_va.add_buffer(field_vb, layout);
+
+    m_field_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
+
+    m_field_shader.unbind();
+    m_field_va.unbind();
+    field_vb.unbind();
+}
+
+void renderer::vector_field_draw()
+{
+    m_field_va.bind();
+    m_field_shader.bind();
+    m_field_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
+    glDrawArrays(GL_LINES,0 ,m_vector_field_data.size()*2);
 }

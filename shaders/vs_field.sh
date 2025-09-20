@@ -1,11 +1,14 @@
 #version 410 core
 
 layout (location = 0) in vec3 aPos;
+layout (location = 1) in float strength;
 
-uniform mat4 u_proj;
-uniform mat4 u_vector_pos;
+out float brightness;
+
+uniform mat4 u_mvp;
 
 void main()
 {
-   gl_Position = u_proj * vec4(aPos.x, aPos.y, aPos.z, 1.0);
+   brightness = strength;
+   gl_Position = u_mvp * vec4(aPos.x, aPos.y, aPos.z, 1.0);
 }

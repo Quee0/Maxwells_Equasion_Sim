@@ -4,6 +4,7 @@
 #include "shader.h"
 #include "config.h"
 #include "glm/gtc/matrix_transform.hpp"
+#include "cmath"
 #include "vector"
 
 struct camera_data
@@ -13,18 +14,26 @@ struct camera_data
     float scale = 1.0f;
 };
 
+struct mvector{
+    float pos[2] = {0.0f, 0.0f};
+    float E[2] = {0.0f, 0.0f};
+};
+
 
 class renderer{
     private:
         glm::mat4 view_mat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
         glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -1.0f, 1.0f);
 
+        std::vector<mvector> m_vector_field_data;
+        std::vector<float> m_vector_vertecies;
+
         shader m_grid_shader;
         shader m_field_shader;
 
         //VAO'S
-        vertex_array m_field_va;
         vertex_array m_grid_va;
+        vertex_array m_field_va;
 
         //IBO'S
         index_buffer m_grid_ib;
@@ -39,4 +48,6 @@ class renderer{
         void grid_draw();
 
         void vector_field_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
+        void recalculate_vector_field(const int &mx, const int &my);
+        void vector_field_draw();
 };
