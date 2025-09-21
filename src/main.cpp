@@ -55,6 +55,7 @@ int main()
         ImGui::NewFrame();
         
         mouse_pos = utils::get_cursor_pos(window);
+        rend.update_mouse_pos_camera(mouse_pos);
         
         rend.update_view(camera);
         rend.grid_draw();

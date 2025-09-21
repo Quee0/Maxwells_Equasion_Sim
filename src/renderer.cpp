@@ -15,6 +15,14 @@ void renderer::update_view(camera_data &new_camera)
     view_mat = model;
 }
 
+void renderer::update_mouse_pos_camera(glm::vec2 &mouse)
+{
+    glm::vec4 new_mouse(mouse.x, mouse.y, 0.0f, 1.0f);
+    new_mouse = glm::inverse(view_mat) * new_mouse;
+    mouse.x = new_mouse.x;
+    mouse.y = new_mouse.y;
+}
+
 void renderer::grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
 {
     std::vector<float> grid_vertex;
@@ -141,7 +149,7 @@ void renderer::recalculate_vector_field(const int &mx, const int &my)
         
         new_vector_vertecies.push_back(vm::P1[0]+m_vector_field_data.at(i).pos[0]);
         new_vector_vertecies.push_back(vm::P1[1]+m_vector_field_data.at(i).pos[1]);
-        new_vector_vertecies.push_back(strengthh/(7e5*q));
+        new_vector_vertecies.push_back(0.25f);
         new_vector_vertecies.push_back(post_vroth.x+m_vector_field_data.at(i).pos[0]);
         new_vector_vertecies.push_back(post_vroth.y+m_vector_field_data.at(i).pos[1]);
         new_vector_vertecies.push_back(strengthh/(7e5*q));

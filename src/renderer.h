@@ -43,6 +43,7 @@ class renderer{
         renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path);
 
         void update_view(camera_data &new_camera);
+        void update_mouse_pos_camera(glm::vec2 &mouse);
 
         void grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
         void grid_draw();
