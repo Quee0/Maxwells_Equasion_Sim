@@ -33,7 +33,8 @@ int main()
     renderer rend(conf::VERTEX_GRID_SHADER_PATH, conf::FRAGMENT_GRID_SHADER_PATH, conf::VERTEX_FIELD_SHADER_PATH, conf::FRAGMENT_FIELD_SHADER_PATH);
     rend.grid_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
     rend.vector_field_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
-    rend.recalculate_vector_field(0,0);
+    rend.add_charge(glm::vec2(100.0f, 200.0f), 1e-28);
+    rend.recalculate_vector_field();
     
     camera_data camera;
     glm::vec2 mouse_pos;
@@ -59,30 +60,55 @@ int main()
         
         rend.update_view(camera);
         rend.grid_draw();
-        rend.recalculate_vector_field(mouse_pos.x,mouse_pos.y);
+        rend.update_mouse_charge(mouse_pos, -1e-28);
+        rend.recalculate_vector_field();
         rend.vector_field_draw();
 
-        ImGui::Begin("Camera settings");
-        ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
-        ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
-        ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
-        ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
-        ImGui::End();
+        // ImGui::SetNextWindowPos(ImVec2(0, 0));
+        // ImGui::SetNextWindowSize(ImVec2(ImGui::GetIO().DisplaySize.x, 30));
+        // ImGui::Begin("Camera settings", nullptr, ImGuiWindowFlags_NoTitleBar |
+        //                                     ImGuiWindowFlags_NoResize |
+        //                                     ImGuiWindowFlags_NoMove |
+        //                                     ImGuiWindowFlags_NoScrollbar |
+        //                                     ImGuiWindowFlags_NoCollapse);
+        // ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
+        // ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
+        // ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
+        // ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+        // ImGui::End();
+        if (ImGui::BeginMainMenuBar())
+        {
+            if (ImGui::BeginMenu("Camera"))
+            {
+                ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
+                ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
+                ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
+                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
+                ImGui::EndMenu();
+            }
+            ImGui::EndMainMenuBar();
+        }
 
-        //KEYS
-        if (ImGui::IsKeyDown(ImGuiKey_UpArrow))         camera.translation[1] -= 10.0f;
-        else if (ImGui::IsKeyDown(ImGuiKey_DownArrow))  camera.translation[1] += 10.0f;
-        if (ImGui::IsKeyDown(ImGuiKey_RightArrow))      camera.translation[0] -= 10.0f;
-        else if (ImGui::IsKeyDown(ImGuiKey_LeftArrow))  camera.translation[0] += 10.0f;
-        if (io.MouseWheel > 0)                          camera.scale += 0.1f;
-        if (io.MouseWheel < 0)                          camera.scale -= 0.1f;
+            // KEYS
+            if (ImGui::IsKeyDown(ImGuiKey_UpArrow))
+                camera.translation[1] -= 10.0f;
+            else if (ImGui::IsKeyDown(ImGuiKey_DownArrow))
+                camera.translation[1] += 10.0f;
+            if (ImGui::IsKeyDown(ImGuiKey_RightArrow))
+                camera.translation[0] -= 10.0f;
+            else if (ImGui::IsKeyDown(ImGuiKey_LeftArrow))
+                camera.translation[0] += 10.0f;
+            if (io.MouseWheel > 0)
+                camera.scale += 0.1f;
+            if (io.MouseWheel < 0)
+                camera.scale -= 0.1f;
 
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+            ImGui::Render();
+            ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
+            glfwSwapBuffers(window);
+            glfwPollEvents();
+        }
 
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();

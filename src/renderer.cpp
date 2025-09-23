@@ -4,6 +4,11 @@
 renderer::renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path)
     : m_grid_shader(vs_grid_path, fs_grid_path), m_field_shader(vs_field_path, fs_field_path)
 {
+    charge c;
+    c.pos[0] = 0.0f;
+    c.pos[1] = 0.0f;
+    c.q = -1e-30;
+    m_charges.push_back(c);
 }
 
 void renderer::update_view(camera_data &new_camera)
@@ -21,6 +26,24 @@ void renderer::update_mouse_pos_camera(glm::vec2 &mouse)
     new_mouse = glm::inverse(view_mat) * new_mouse;
     mouse.x = new_mouse.x;
     mouse.y = new_mouse.y;
+}
+
+void renderer::update_mouse_charge(glm::vec2 &mouse, float _charge)
+{
+    if(m_charges.size()>=1){
+        m_charges.at(0).pos[0] = mouse.x;
+        m_charges.at(0).pos[1] = mouse.y;
+        m_charges.at(0).q = _charge;
+    };
+}
+
+void renderer::add_charge(const glm::vec2 charge_pos, float _charge)
+{
+    charge new_charge;
+    new_charge.pos[0] = charge_pos.x;
+    new_charge.pos[1] = charge_pos.y;
+    new_charge.q = _charge;
+    m_charges.push_back(new_charge);
 }
 
 void renderer::grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
@@ -94,11 +117,13 @@ void renderer::vector_field_init(const unsigned int &width, const unsigned int &
     m_vector_field_data = new_vector_field_data;
 }
 
-void renderer::recalculate_vector_field(const int &mx, const int &my)
+void renderer::recalculate_vector_field()
 {
-    float q = 1e-20;
+    float mx;
+    float my;
+    float q;
     float px, py, Ex, Ey;
-    
+
     float Ev;
     float r[2];
     float rv;
@@ -107,15 +132,27 @@ void renderer::recalculate_vector_field(const int &mx, const int &my)
         px = m_vector_field_data.at(i).pos[0];
         py = m_vector_field_data.at(i).pos[1];
 
-        r[0] = px - mx; r[1] = py - my;
-        rv = sqrt(std::pow(r[0],2) + std::pow(r[1],2));
-        Ev = (q)/(4*phys::pi*phys::eps0);
+        Ex = 0;
+        Ey = 0;
+        for (int j = 0; j < m_charges.size(); j++)
+        {
+            mx = m_charges.at(j).pos[0];
+            my = m_charges.at(j).pos[1];
+            q = m_charges.at(j).q;
 
-        Ex = (Ev*r[0])/std::pow(rv,3);
-        Ey = (Ev*r[1])/std::pow(rv,3);
+            r[0] = px - mx;
+            r[1] = py - my;
+            rv = sqrt(std::pow(r[0], 2) + std::pow(r[1], 2));
+            Ev = (q) / (4 * phys::pi * phys::eps0);
+            
+            // std::cout << "Ex: " << (Ev * r[0]) / std::pow(rv, 3) << "   Ey: " << (Ev * r[1]) / std::pow(rv, 3);
+            Ex += (Ev * r[0]) / std::pow(rv, 3);
+            Ey += (Ev * r[1]) / std::pow(rv, 3);
+            // std::cout << std::endl;
+        }
 
-        m_vector_field_data.at(i).E[0] = Ex;
-        m_vector_field_data.at(i).E[1] = Ey;
+            m_vector_field_data.at(i).E[0] = Ex;
+            m_vector_field_data.at(i).E[1] = Ey;
     }
 
     std::vector<float> new_vector_vertecies;
@@ -124,7 +161,7 @@ void renderer::recalculate_vector_field(const int &mx, const int &my)
     glm::mat4 roth;
     glm::vec4 vroth;
     glm::vec4 post_vroth;
-    float Pv, dot_prod, cosfi;
+    float Pv, dot_prod, cross, cosfi;
 
     for (int i = 0; i < m_vector_field_data.size(); i++)
     {
@@ -132,18 +169,14 @@ void renderer::recalculate_vector_field(const int &mx, const int &my)
         float Ey = m_vector_field_data.at(i).E[1];
 
         Ev = sqrt(std::pow(Ex, 2) + std::pow(Ey, 2));
-        Pv = sqrt(std::pow(vm::P2[0], 2) + std::pow(vm::P2[1], 2));
         dot_prod = Ex*vm::P2[0] + Ey*vm::P2[1];
-
-        cosfi = dot_prod/(Pv*Ev);
-
-        if(my>m_vector_field_data.at(i).pos[1]){ angh = -acos(cosfi);}
-        else                                   { angh =  acos(cosfi);}
+        cross = Ex*vm::P2[1] - Ey*vm::P2[0];
         
-
+        // better arc cos
+        angh = -atan2(cross, dot_prod);
         
-        strengthh = Ev;
-        roth = glm::rotate(glm::mat4(1.0f), angh, glm::vec3(0.0f, 0.0f, 1.0f));
+        strengthh = abs(Ev);
+        roth = glm::rotate(glm::scale(glm::mat4(1.0f),glm::vec3(1.0f,1.0f,1.0f)), angh, glm::vec3(0.0f, 0.0f, 1.0f));
         vroth = glm::vec4(vm::P2[0], vm::P2[1], 0.0f, 1.0f);
         post_vroth = roth * vroth;
         
@@ -152,7 +185,7 @@ void renderer::recalculate_vector_field(const int &mx, const int &my)
         new_vector_vertecies.push_back(0.25f);
         new_vector_vertecies.push_back(post_vroth.x+m_vector_field_data.at(i).pos[0]);
         new_vector_vertecies.push_back(post_vroth.y+m_vector_field_data.at(i).pos[1]);
-        new_vector_vertecies.push_back(strengthh/(7e5*q));
+        new_vector_vertecies.push_back(strengthh/(7e5*abs(q)));
     }
     m_vector_vertecies = new_vector_vertecies;
 

@@ -14,16 +14,25 @@ struct camera_data
     float scale = 1.0f;
 };
 
-struct mvector{
+struct mvector
+{
     float pos[2] = {0.0f, 0.0f};
     float E[2] = {0.0f, 0.0f};
 };
 
+struct charge
+{
+    float pos[2] = {0.0f, 0.0f};
+    float q = 0;
+};
 
-class renderer{
+class renderer
+{
     private:
         glm::mat4 view_mat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
         glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -1.0f, 1.0f);
+
+        std::vector<charge> m_charges;
 
         std::vector<mvector> m_vector_field_data;
         std::vector<float> m_vector_vertecies;
@@ -44,11 +53,13 @@ class renderer{
 
         void update_view(camera_data &new_camera);
         void update_mouse_pos_camera(glm::vec2 &mouse);
+        void update_mouse_charge(glm::vec2 &mouse, float _charge);
+        void add_charge(const glm::vec2 charge_pos, float _charge);
 
         void grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
         void grid_draw();
 
         void vector_field_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
-        void recalculate_vector_field(const int &mx, const int &my);
+        void recalculate_vector_field();
         void vector_field_draw();
 };
