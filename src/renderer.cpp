@@ -1,5 +1,4 @@
 #include "renderer.h"
-#include <iostream>
 
 renderer::renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path)
     : m_grid_shader(vs_grid_path, fs_grid_path), m_field_shader(vs_field_path, fs_field_path)
@@ -44,6 +43,72 @@ void renderer::add_charge(const glm::vec2 charge_pos, float _charge)
     new_charge.pos[1] = charge_pos.y;
     new_charge.q = _charge;
     m_charges.push_back(new_charge);
+}
+
+std::vector<charge>& renderer::get_charges()
+{
+    return m_charges;
+}
+
+void renderer::delete_charge(unsigned int i)
+{
+    m_charges.erase(m_charges.begin() + i);
+}
+
+float *renderer::get_intensity()
+{
+    return &m_intensity;
+}
+
+void renderer::charges_draw()
+{
+    vertex_buffer charges_vb;
+    vertex_buffer_layout layout;
+    layout.push<float>(2);
+
+    std::vector<float> vertecies;
+    for(int i=0; i<m_charges.size(); i++)
+    {
+        vertecies.push_back(m_charges.at(i).pos[0]);
+        vertecies.push_back(m_charges.at(i).pos[1]);
+        for(float fi=0.0f;fi<2*phys::pi;fi+=phys::pi/4){
+            vertecies.push_back(m_charges.at(i).pos[0] + 10.0f * cos(fi));
+            vertecies.push_back(m_charges.at(i).pos[1] + 10.0f * sin(fi));
+        }
+        vertecies.pop_back();
+        vertecies.pop_back();
+    }
+
+    std::vector<unsigned int> vert_ind;
+    unsigned int el_per_o = (vertecies.size() / 2) / m_charges.size();
+    for(int o=0; o<m_charges.size(); o++)
+    {
+        for(int i=1; i<el_per_o-1; i++)
+        {
+            vert_ind.push_back(o * el_per_o + 0);
+            vert_ind.push_back(o * el_per_o + i);
+            vert_ind.push_back(o * el_per_o + i + 1);
+        }
+        vert_ind.push_back(o * el_per_o + 0);
+        vert_ind.push_back(o * el_per_o + el_per_o - 1);
+        vert_ind.push_back(o * el_per_o + 1);
+    }
+    
+    index_buffer ib;
+    charges_vb.bind();
+    charges_vb.load_data(vertecies.data(),vertecies.size() * sizeof(float), GL_DYNAMIC_DRAW);
+    
+    m_charges_va.add_buffer(charges_vb, layout);
+    ib.bind();
+    ib.load_data(vert_ind.data(), vert_ind.size());
+    
+    m_grid_shader.bind();
+    m_charges_va.bind();
+    ib.bind();
+
+    m_grid_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
+    m_grid_shader.set_uniform_vec3("u_color", glm::vec3(1.0f, 0.08f, 0.08f));
+    glDrawElements(GL_TRIANGLES, vert_ind.size(), GL_UNSIGNED_INT, nullptr);
 }
 
 void renderer::grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
@@ -97,6 +162,7 @@ void renderer::grid_draw()
     m_grid_va.bind();
     m_grid_ib.bind();
     m_grid_shader.bind();
+    m_grid_shader.set_uniform_vec3("u_color", glm::vec3(0.08f, 0.08f, 0.08f));
     m_grid_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
     glDrawElements(GL_LINES, m_grid_line_count, GL_UNSIGNED_INT, nullptr);
 }
@@ -145,10 +211,8 @@ void renderer::recalculate_vector_field()
             rv = sqrt(std::pow(r[0], 2) + std::pow(r[1], 2));
             Ev = (q) / (4 * phys::pi * phys::eps0);
             
-            // std::cout << "Ex: " << (Ev * r[0]) / std::pow(rv, 3) << "   Ey: " << (Ev * r[1]) / std::pow(rv, 3);
             Ex += (Ev * r[0]) / std::pow(rv, 3);
             Ey += (Ev * r[1]) / std::pow(rv, 3);
-            // std::cout << std::endl;
         }
 
             m_vector_field_data.at(i).E[0] = Ex;
@@ -185,7 +249,7 @@ void renderer::recalculate_vector_field()
         new_vector_vertecies.push_back(0.25f);
         new_vector_vertecies.push_back(post_vroth.x+m_vector_field_data.at(i).pos[0]);
         new_vector_vertecies.push_back(post_vroth.y+m_vector_field_data.at(i).pos[1]);
-        new_vector_vertecies.push_back(strengthh/(7e5*abs(q)));
+        new_vector_vertecies.push_back(strengthh*m_intensity);
     }
     m_vector_vertecies = new_vector_vertecies;
 
@@ -194,7 +258,7 @@ void renderer::recalculate_vector_field()
     layout.push<float>(2);
     layout.push<float>(1);
 
-    field_vb.load_data(m_vector_vertecies.data(), m_vector_vertecies.size() * sizeof(float), GL_STATIC_DRAW);
+    field_vb.load_data(m_vector_vertecies.data(), m_vector_vertecies.size() * sizeof(float), GL_DYNAMIC_DRAW);
 
     m_field_va.add_buffer(field_vb, layout);
 

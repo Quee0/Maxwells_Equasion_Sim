@@ -35,6 +35,7 @@ class renderer
         glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -1.0f, 1.0f);
 
         std::vector<charge> m_charges;
+        float m_intensity = 2.7e22;
 
         std::vector<mvector> m_vector_field_data;
         std::vector<float> m_vector_vertecies;
@@ -44,6 +45,7 @@ class renderer
 
         //VAO'S
         vertex_array m_grid_va;
+        vertex_array m_charges_va;
         vertex_array m_field_va;
 
         //IBO'S
@@ -57,6 +59,12 @@ class renderer
         void update_mouse_pos_camera(glm::vec2 &mouse);
         void update_mouse_charge(glm::vec2 &mouse, float _charge);
         void add_charge(const glm::vec2 charge_pos, float _charge);
+
+        std::vector<charge>& get_charges();
+        void delete_charge(unsigned int i);
+        float* get_intensity();
+
+        void charges_draw();
 
         void grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
         void grid_draw();

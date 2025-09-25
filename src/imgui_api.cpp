@@ -1,4 +1,6 @@
 #include "imgui_api.h"
+#include <iostream>
+#include <string>
 
 imgui_api::imgui_api(GLFWwindow* &window)
 {
@@ -19,13 +21,13 @@ imgui_api::~imgui_api()
 
 void imgui_api::process_keys(camera_data &camera)
 {
-    if (ImGui::IsKeyDown(ImGuiKey_UpArrow))
+    if (ImGui::IsKeyDown(ImGuiKey_W))
         camera.translation[1] -= 10.0f;
-    else if (ImGui::IsKeyDown(ImGuiKey_DownArrow))
+    else if (ImGui::IsKeyDown(ImGuiKey_S))
         camera.translation[1] += 10.0f;
-    if (ImGui::IsKeyDown(ImGuiKey_RightArrow))
+    if (ImGui::IsKeyDown(ImGuiKey_D))
         camera.translation[0] -= 10.0f;
-    else if (ImGui::IsKeyDown(ImGuiKey_LeftArrow))
+    else if (ImGui::IsKeyDown(ImGuiKey_A))
         camera.translation[0] += 10.0f;
     if (m_io->MouseWheel > 0)
         camera.scale += 0.1f;
@@ -37,12 +39,54 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
 {
     if (ImGui::BeginMainMenuBar())
     {
+        if (ImGui::BeginMenu("Charges"))
+        {
+            ImGui::SeparatorText("Add charge");
+            ImGui::InputFloat2("x, y", m_pos_handler);
+            ImGui::InputFloat("q", &m_q_handler, 1.0f, 10.0f, "%.3g");
+            if(ImGui::Button("Add")){
+                rend.add_charge(glm::vec2(m_pos_handler[0], m_pos_handler[1]), m_q_handler);
+            }
+            
+            ImGui::SeparatorText("Active charges");
+            std::vector<charge> charges = rend.get_charges();
+            std::vector<unsigned int> to_delete;
+
+            ImGui::Text("x %10.1f, y %10.1f, q %10.3g", charges.at(0).pos[0], charges.at(0).pos[1], charges.at(0).q);
+            ImGui::SameLine();
+            ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f),"For 1st check \"Mouse\" tab");
+            for(int i=1;i<charges.size();i++)
+            {
+                ImGui::Text("x %10.1f, y %10.1f, q %10.3g", charges.at(i).pos[0], charges.at(i).pos[1], charges.at(i).q);
+                ImGui::SameLine();
+                if (ImGui::Button(("Delete##" + std::to_string(i)).c_str()))
+                {
+                    to_delete.push_back(i);
+                }
+            }
+
+            for(int i=0;i<to_delete.size();i++){rend.delete_charge(to_delete.at(i));}
+
+            ImGui::EndMenu();
+        }
         if (ImGui::BeginMenu("Camera"))
         {
+            ImGui::SeparatorText("Settings");
             ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
             ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
             ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
+            ImGui::SeparatorText("Framerate");
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / m_io->Framerate, m_io->Framerate);
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("View"))
+        {
+            ImGui::SliderFloat("Intensity", rend.get_intensity(), 0e1, 1e35, "%.3e", ImGuiSliderFlags_Logarithmic);
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Mouse"))
+        {
+            ImGui::InputFloat("Mouse charge", &mouse_charge, 10, 100, "%.3g");
             ImGui::EndMenu();
         }
         ImGui::EndMainMenuBar();

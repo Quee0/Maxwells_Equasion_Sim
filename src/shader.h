@@ -4,6 +4,7 @@
 #include <GLFW/glfw3.h>
 #include <string>
 #include "glm/glm.hpp"
+#include "glm/gtc/type_ptr.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 
 class shader
@@ -21,5 +22,6 @@ class shader
         void bind() const;
         void unbind() const;
 
+        void set_uniform_vec3(const char *name, const glm::vec3 &_vector);
         void set_uniform_mat4(const char *name, const glm::mat4 &matrix);
 };

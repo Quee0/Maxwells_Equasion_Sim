@@ -1,13 +1,19 @@
 #pragma once
-#include "imgui/imgui.h"
+
 #include "renderer.h"
-#include <GLFW/glfw3.h>
+#include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
 #include "imgui/imgui_impl_opengl3.h"
+#include "glm/glm.hpp"
 
 class imgui_api{
     private:
         ImGuiIO *m_io;
+
+        float m_pos_handler[2];
+        float m_q_handler = 0;
+    public:
+        float mouse_charge = 0;
     public: 
         imgui_api(GLFWwindow* &window);
         ~imgui_api();

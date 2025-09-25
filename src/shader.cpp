@@ -48,7 +48,15 @@ void shader::unbind() const
     glUseProgram(0);
 }
 
-void shader::set_uniform_mat4(const char* name, const glm::mat4 &matrix)
+void shader::set_uniform_vec3(const char *name, const glm::vec3 &_vector)
+{
+    bind();
+    unsigned int vector_id = glGetUniformLocation(m_shader_id, name);
+    // glUniformMatrix4fv(matrix_id, 1, GL_FALSE, &matrix[0][0]);
+    glUniform3fv(vector_id, 1, glm::value_ptr(_vector));
+}
+
+void shader::set_uniform_mat4(const char *name, const glm::mat4 &matrix)
 {
     bind();
     unsigned int matrix_id = glGetUniformLocation(m_shader_id, name);
