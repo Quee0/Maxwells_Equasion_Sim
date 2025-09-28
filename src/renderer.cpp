@@ -296,5 +296,6 @@ void renderer::vector_field_draw()
     m_field_va.bind();
     m_field_shader.bind();
     m_field_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
+    // m_field_shader.set_uniform_float("u_time", glfwGetTime());
     glDrawArrays(GL_LINES,0 ,m_vector_field_data.size()*2);
 }

@@ -63,6 +63,13 @@ void shader::set_uniform_mat4(const char *name, const glm::mat4 &matrix)
     glUniformMatrix4fv(matrix_id, 1, GL_FALSE, &matrix[0][0]);
 }
 
+void shader::set_uniform_float(const char *name, const float &_float)
+{
+    bind();
+    unsigned int float_id = glGetUniformLocation(m_shader_id, name);
+    glUniform1f(float_id, _float);
+}
+
 std::string shader::recive_shader_file(std::string path)
 {
     std::ifstream file(path);
