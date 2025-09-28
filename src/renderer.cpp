@@ -1,7 +1,7 @@
 #include "renderer.h"
 
-renderer::renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path)
-    : m_grid_shader(vs_grid_path, fs_grid_path), m_field_shader(vs_field_path, fs_field_path)
+renderer::renderer(const char *vs_base_path, const char *fs_base_path, const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path)
+    : m_base_shader(vs_base_path, fs_base_path), m_grid_shader(vs_grid_path, fs_grid_path), m_field_shader(vs_field_path, fs_field_path)
 {
     charge c;
     c.pos[0] = 0.0f;
@@ -65,22 +65,45 @@ void renderer::charges_draw()
     vertex_buffer charges_vb;
     vertex_buffer_layout layout;
     layout.push<float>(2);
+    layout.push<float>(2);
+    layout.push<float>(1);
 
     std::vector<float> vertecies;
     for(int i=0; i<m_charges.size(); i++)
     {
         vertecies.push_back(m_charges.at(i).pos[0]);
         vertecies.push_back(m_charges.at(i).pos[1]);
+
+        if(m_charges.at(i).q>=0)
+        {
+            vertecies.push_back(1.0f);
+            vertecies.push_back(0.0f);
+            vertecies.push_back(0.0f);
+        }
+        if(m_charges.at(i).q<0)
+        {
+            vertecies.push_back(0.0f);
+            vertecies.push_back(0.0f);
+            vertecies.push_back(1.0f);
+        }
+        
         for(float fi=0.0f;fi<2*phys::pi;fi+=phys::pi/4){
             vertecies.push_back(m_charges.at(i).pos[0] + 10.0f * cos(fi));
             vertecies.push_back(m_charges.at(i).pos[1] + 10.0f * sin(fi));
+
+            vertecies.push_back(0.0f);
+            vertecies.push_back(0.0f);
+            vertecies.push_back(1.0f);
         }
+        vertecies.pop_back();
+        vertecies.pop_back();
+        vertecies.pop_back();
         vertecies.pop_back();
         vertecies.pop_back();
     }
 
     std::vector<unsigned int> vert_ind;
-    unsigned int el_per_o = (vertecies.size() / 2) / m_charges.size();
+    unsigned int el_per_o = (vertecies.size() / 5) / m_charges.size();
     for(int o=0; o<m_charges.size(); o++)
     {
         for(int i=1; i<el_per_o-1; i++)
@@ -102,12 +125,11 @@ void renderer::charges_draw()
     ib.bind();
     ib.load_data(vert_ind.data(), vert_ind.size());
     
-    m_grid_shader.bind();
+    m_base_shader.bind();
     m_charges_va.bind();
     ib.bind();
 
-    m_grid_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
-    m_grid_shader.set_uniform_vec3("u_color", glm::vec3(1.0f, 0.08f, 0.08f));
+    m_base_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
     glDrawElements(GL_TRIANGLES, vert_ind.size(), GL_UNSIGNED_INT, nullptr);
 }
 

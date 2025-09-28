@@ -35,11 +35,12 @@ class renderer
         glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -1.0f, 1.0f);
 
         std::vector<charge> m_charges;
-        float m_intensity = 2.7e22;
+        float m_intensity = 7.4e12;
 
         std::vector<mvector> m_vector_field_data;
         std::vector<float> m_vector_vertecies;
 
+        shader m_base_shader;
         shader m_grid_shader;
         shader m_field_shader;
 
@@ -53,7 +54,7 @@ class renderer
         unsigned int m_grid_line_count;
 
     public:
-        renderer(const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path);
+        renderer(const char *vs_base_path, const char *fs_base_path, const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path);
 
         void update_view(camera_data &new_camera);
         void update_mouse_pos_camera(glm::vec2 &mouse);

@@ -16,6 +16,7 @@ struct conf
 struct phys{
     static constexpr const double eps0 = 8.85418781e-12;
     static constexpr const double pi = 3.14159265359;
+    static constexpr const double electron_value = -1.602e-19;
 };
 
 struct vm

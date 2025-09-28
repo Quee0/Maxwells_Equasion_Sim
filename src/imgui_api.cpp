@@ -44,10 +44,11 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
             ImGui::SeparatorText("Add charge");
             ImGui::InputFloat2("x, y", m_pos_handler);
             ImGui::InputFloat("q", &m_q_handler, 1.0f, 10.0f, "%.3g");
-            if(ImGui::Button("Add")){
+            if (ImGui::Button("Add", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
+            {
                 rend.add_charge(glm::vec2(m_pos_handler[0], m_pos_handler[1]), m_q_handler);
             }
-            
+
             ImGui::SeparatorText("Active charges");
             std::vector<charge> charges = rend.get_charges();
             std::vector<unsigned int> to_delete;
@@ -59,7 +60,7 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
             {
                 ImGui::Text("x %10.1f, y %10.1f, q %10.3g", charges.at(i).pos[0], charges.at(i).pos[1], charges.at(i).q);
                 ImGui::SameLine();
-                if (ImGui::Button(("Delete##" + std::to_string(i)).c_str()))
+                if (ImGui::Button(("Delete##" + std::to_string(i)).c_str(), ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
                 {
                     to_delete.push_back(i);
                 }
@@ -75,6 +76,12 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
             ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
             ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
             ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
+            if(ImGui::Button("Reset camera", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
+            {
+                camera.translation[0] = 0.0f; camera.translation[1] = 0.0f;
+                camera.rotation = 0.0f;
+                camera.scale = 1.0f;
+            }
             ImGui::SeparatorText("Framerate");
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / m_io->Framerate, m_io->Framerate);
             ImGui::EndMenu();
@@ -82,11 +89,18 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         if (ImGui::BeginMenu("View"))
         {
             ImGui::SliderFloat("Intensity", rend.get_intensity(), 0e1, 1e35, "%.3e", ImGuiSliderFlags_Logarithmic);
+            ImGui::Checkbox("Draw charges", &flag_draw_charges);
+            ImGui::Checkbox("Draw grid", &flag_draw_grid);
+            ImGui::Checkbox("Draw electric vector field", &flag_draw_vector_field_e);
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu("Mouse"))
         {
             ImGui::InputFloat("Mouse charge", &mouse_charge, 10, 100, "%.3g");
+            if (ImGui::Button("Set electron value", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
+            {
+                mouse_charge = phys::electron_value;
+            }
             ImGui::EndMenu();
         }
         ImGui::EndMainMenuBar();

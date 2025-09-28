@@ -27,7 +27,7 @@ int main()
     gladLoadGL();
     glViewport(0, 0, conf::WIN_WIDTH, conf::WIN_HEIGHT);
 
-    renderer rend(conf::VERTEX_BASE_SHADER_PATH, conf::FRAGMENT_BASE_SHADER_PATH, conf::VERTEX_FIELD_SHADER_PATH, conf::FRAGMENT_FIELD_SHADER_PATH);
+    renderer rend(conf::VERTEX_BASE_SHADER_PATH, conf::FRAGMENT_BASE_SHADER_PATH, conf::VERTEX_GRID_SHADER_PATH, conf::FRAGMENT_GRID_SHADER_PATH, conf::VERTEX_FIELD_SHADER_PATH, conf::FRAGMENT_FIELD_SHADER_PATH);
     rend.grid_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
     rend.vector_field_init(conf::WIN_WIDTH, conf::WIN_HEIGHT, 50, 50);
     rend.recalculate_vector_field();
@@ -47,11 +47,12 @@ int main()
         rend.update_mouse_pos_camera(mouse_pos);
         
         rend.update_view(camera);
-        rend.grid_draw();
         rend.update_mouse_charge(mouse_pos, api.mouse_charge);
-        // rend.charges_draw();
         rend.recalculate_vector_field();
-        rend.vector_field_draw();
+        
+        if(api.flag_draw_grid) rend.grid_draw();
+        if(api.flag_draw_charges) rend.charges_draw();
+        if(api.flag_draw_vector_field_e)rend.vector_field_draw();
 
         api.handle_topbar(rend, camera);
 
