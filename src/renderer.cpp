@@ -55,15 +55,9 @@ void renderer::delete_charge(unsigned int i)
     m_charges.erase(m_charges.begin() + i);
 }
 
-float *renderer::get_intensity()
-{
-    return &m_intensity;
-}
-
-float *renderer::get_radius_mod()
-{
-    return &m_radius_mod;
-}
+float *renderer::get_intensity(){return &m_intensity;}
+float *renderer::get_radius_mod(){return &m_radius_mod;}
+float *renderer::get_circle_step(){return &m_circle_step;}
 
 void renderer::charges_draw(const bool &draw_mouse_charge)
 {if ((m_charges.size()>0 && draw_mouse_charge) || m_charges.size()>1 && !draw_mouse_charge){
@@ -96,7 +90,7 @@ void renderer::charges_draw(const bool &draw_mouse_charge)
         }
         
         r = m_radius_mod*log10(abs(charges.at(i).q)*1e20 - 1);
-        for(float fi=0.0f;fi<2*phys::pi;fi+=phys::pi/4){
+        for(float fi=0.0f;fi<2*phys::pi;fi+=phys::pi/m_circle_step){
             vertecies.push_back(charges.at(i).pos[0] + r * cos(fi));
             vertecies.push_back(charges.at(i).pos[1] + r * sin(fi));
 
@@ -278,7 +272,7 @@ void renderer::recalculate_vector_field()
         
         new_vector_vertecies.push_back(vm::P1[0]+m_vector_field_data.at(i).pos[0]);
         new_vector_vertecies.push_back(vm::P1[1]+m_vector_field_data.at(i).pos[1]);
-        new_vector_vertecies.push_back(0.25f);
+        new_vector_vertecies.push_back(0.15f);
         new_vector_vertecies.push_back(post_vroth.x+m_vector_field_data.at(i).pos[0]);
         new_vector_vertecies.push_back(post_vroth.y+m_vector_field_data.at(i).pos[1]);
         new_vector_vertecies.push_back(strengthh*m_intensity);

@@ -45,9 +45,13 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         if (ImGui::BeginMenu("Charges"))
         {
             ImGui::SeparatorText("Add charge");
-            ImGui::InputFloat2("x, y", m_pos_handler);
-            ImGui::InputFloat("q", &m_q_handler, 1.0f, 10.0f, "%.3g");
-            if (ImGui::Button("Add", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
+            ImGui::InputFloat2("x, y", m_pos_handler, "%.1f");
+            ImGui::InputFloat("q", &m_q_handler, 1e-19, 1e-18, "%.3g");
+
+            ImGui::SameLine(); if (ImGui::Button("set e")){m_q_handler = phys::electron_value;}
+            ImGui::SameLine(); if (ImGui::Button("set p")){m_q_handler = -phys::electron_value;}
+
+            if (ImGui::Button("Add", ImVec2(ImGui::GetContentRegionAvail().x/3.0f, 0.0f)))
             {
                 rend.add_charge(glm::vec2(m_pos_handler[0], m_pos_handler[1]), m_q_handler);
             }
@@ -94,6 +98,7 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
             ImGui::SeparatorText("General");
             ImGui::SliderFloat("Radius", rend.get_radius_mod(), 0.001, 1000, "%.3f");
             ImGui::SliderFloat("Intensity", rend.get_intensity(), 0e1, 1e35, "%.3e", ImGuiSliderFlags_Logarithmic);
+            ImGui::SliderFloat("Charge smoothness", rend.get_circle_step(), 0.1, 15, "%.1f");
             ImGui::Checkbox("Hide topbar", &flag_show_topbar); ImGui::SameLine(); ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f), "\"H\" to hide");
             ImGui::Checkbox("Draw charges", &flag_draw_charges);
             ImGui::Checkbox("Draw grid", &flag_draw_grid);
@@ -104,10 +109,12 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         {
             ImGui::InputFloat("Mouse charge", &mouse_charge, 10, 100, "%.3g");
             ImGui::Checkbox("Draw mouse charge", &flag_draw_mouse_charge);
-            if (ImGui::Button("Set electron value", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
-            {
-                mouse_charge = phys::electron_value;
-            }
+            if (ImGui::Button("Set 0")){mouse_charge = 0;}
+            ImGui::SameLine();
+            if (ImGui::Button("Set electron value")){mouse_charge = phys::electron_value;}
+            ImGui::SameLine();
+            if (ImGui::Button("Set positron value")){mouse_charge = -phys::electron_value;}
+
             ImGui::EndMenu();
         }
         ImGui::EndMainMenuBar();

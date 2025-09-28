@@ -37,6 +37,7 @@ class renderer
         std::vector<charge> m_charges;
         float m_intensity = 7.4e12;
         float m_radius_mod = 12.0f;
+        float m_circle_step = 4.0f;
 
         std::vector<mvector> m_vector_field_data;
         std::vector<float> m_vector_vertecies;
@@ -66,6 +67,7 @@ class renderer
         void delete_charge(unsigned int i);
         float* get_intensity();
         float* get_radius_mod();
+        float* get_circle_step();
 
         void charges_draw(const bool &draw_mouse_charge);
 
