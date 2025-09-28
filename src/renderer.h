@@ -36,6 +36,7 @@ class renderer
 
         std::vector<charge> m_charges;
         float m_intensity = 7.4e12;
+        float m_radius_mod = 12.0f;
 
         std::vector<mvector> m_vector_field_data;
         std::vector<float> m_vector_vertecies;
@@ -64,8 +65,9 @@ class renderer
         std::vector<charge>& get_charges();
         void delete_charge(unsigned int i);
         float* get_intensity();
+        float* get_radius_mod();
 
-        void charges_draw();
+        void charges_draw(const bool &draw_mouse_charge);
 
         void grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density);
         void grid_draw();

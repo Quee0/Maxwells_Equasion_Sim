@@ -60,40 +60,49 @@ float *renderer::get_intensity()
     return &m_intensity;
 }
 
-void renderer::charges_draw()
+float *renderer::get_radius_mod()
 {
+    return &m_radius_mod;
+}
+
+void renderer::charges_draw(const bool &draw_mouse_charge)
+{if ((m_charges.size()>0 && draw_mouse_charge) || m_charges.size()>1 && !draw_mouse_charge){
     vertex_buffer charges_vb;
     vertex_buffer_layout layout;
     layout.push<float>(2);
-    layout.push<float>(2);
-    layout.push<float>(1);
+    layout.push<float>(3);
 
+    std::vector<charge> charges(m_charges);
+    if(!draw_mouse_charge) charges.erase(charges.begin());
+
+    float r = 1.0f;
     std::vector<float> vertecies;
-    for(int i=0; i<m_charges.size(); i++)
+    for(int i=0; i<charges.size(); i++)
     {
-        vertecies.push_back(m_charges.at(i).pos[0]);
-        vertecies.push_back(m_charges.at(i).pos[1]);
+        vertecies.push_back(charges.at(i).pos[0]);
+        vertecies.push_back(charges.at(i).pos[1]);
 
-        if(m_charges.at(i).q>=0)
+        if(charges.at(i).q>=0)
         {
             vertecies.push_back(1.0f);
             vertecies.push_back(0.0f);
             vertecies.push_back(0.0f);
         }
-        if(m_charges.at(i).q<0)
+        if(charges.at(i).q<0)
         {
             vertecies.push_back(0.0f);
             vertecies.push_back(0.0f);
             vertecies.push_back(1.0f);
         }
         
+        r = m_radius_mod*log10(abs(charges.at(i).q)*1e20 - 1);
         for(float fi=0.0f;fi<2*phys::pi;fi+=phys::pi/4){
-            vertecies.push_back(m_charges.at(i).pos[0] + 10.0f * cos(fi));
-            vertecies.push_back(m_charges.at(i).pos[1] + 10.0f * sin(fi));
+            vertecies.push_back(charges.at(i).pos[0] + r * cos(fi));
+            vertecies.push_back(charges.at(i).pos[1] + r * sin(fi));
 
             vertecies.push_back(0.0f);
             vertecies.push_back(0.0f);
-            vertecies.push_back(1.0f);
+            vertecies.push_back(0.0f);
         }
         vertecies.pop_back();
         vertecies.pop_back();
@@ -103,8 +112,8 @@ void renderer::charges_draw()
     }
 
     std::vector<unsigned int> vert_ind;
-    unsigned int el_per_o = (vertecies.size() / 5) / m_charges.size();
-    for(int o=0; o<m_charges.size(); o++)
+    unsigned int el_per_o = (vertecies.size() / 5) / charges.size();
+    for(int o=0; o<charges.size(); o++)
     {
         for(int i=1; i<el_per_o-1; i++)
         {
@@ -130,8 +139,9 @@ void renderer::charges_draw()
     ib.bind();
 
     m_base_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
+    m_base_shader.set_uniform_float("u_time", glfwGetTime());
     glDrawElements(GL_TRIANGLES, vert_ind.size(), GL_UNSIGNED_INT, nullptr);
-}
+}}
 
 void renderer::grid_init(const unsigned int &width, const unsigned int &height, const unsigned int &w_density, const unsigned int &h_density)
 {
@@ -296,6 +306,5 @@ void renderer::vector_field_draw()
     m_field_va.bind();
     m_field_shader.bind();
     m_field_shader.set_uniform_mat4("u_mvp", proj_mat * view_mat);
-    // m_field_shader.set_uniform_float("u_time", glfwGetTime());
     glDrawArrays(GL_LINES,0 ,m_vector_field_data.size()*2);
 }

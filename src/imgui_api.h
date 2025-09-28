@@ -15,8 +15,11 @@ class imgui_api{
     public:
         float mouse_charge = 0;
         bool flag_draw_charges = true;
+        bool flag_draw_mouse_charge = false;
         bool flag_draw_grid = true; 
         bool flag_draw_vector_field_e = true;
+        bool flag_show_topbar = true;
+
     public: 
         imgui_api(GLFWwindow* &window);
         ~imgui_api();

@@ -29,10 +29,13 @@ void imgui_api::process_keys(camera_data &camera)
         camera.translation[0] -= 10.0f;
     else if (ImGui::IsKeyDown(ImGuiKey_A))
         camera.translation[0] += 10.0f;
+    
     if (m_io->MouseWheel > 0)
         camera.scale += 0.1f;
-    if (m_io->MouseWheel < 0)
+    else if (m_io->MouseWheel < 0)
         camera.scale -= 0.1f;
+
+    if (ImGui::IsKeyReleased(ImGuiKey_H)) flag_show_topbar = !flag_show_topbar;
 }
 
 void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
@@ -88,7 +91,10 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         }
         if (ImGui::BeginMenu("View"))
         {
+            ImGui::SeparatorText("General");
+            ImGui::SliderFloat("Radius", rend.get_radius_mod(), 0.001, 1000, "%.3f");
             ImGui::SliderFloat("Intensity", rend.get_intensity(), 0e1, 1e35, "%.3e", ImGuiSliderFlags_Logarithmic);
+            ImGui::Checkbox("Hide topbar", &flag_show_topbar); ImGui::SameLine(); ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f), "\"H\" to hide");
             ImGui::Checkbox("Draw charges", &flag_draw_charges);
             ImGui::Checkbox("Draw grid", &flag_draw_grid);
             ImGui::Checkbox("Draw electric vector field", &flag_draw_vector_field_e);
@@ -97,6 +103,7 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         if (ImGui::BeginMenu("Mouse"))
         {
             ImGui::InputFloat("Mouse charge", &mouse_charge, 10, 100, "%.3g");
+            ImGui::Checkbox("Draw mouse charge", &flag_draw_mouse_charge);
             if (ImGui::Button("Set electron value", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
             {
                 mouse_charge = phys::electron_value;

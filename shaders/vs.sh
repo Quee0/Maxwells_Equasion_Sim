@@ -13,8 +13,7 @@ void main()
    ncolor = color;
 
    vec4 handler = u_mvp * vec4(aPos.x, aPos.y, aPos.z, 1.0f);
-   pos.x = handler.x;
-   pos.y = handler.y;
+   pos = handler.xy;
 
    gl_Position = handler;
 }

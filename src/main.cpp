@@ -51,10 +51,10 @@ int main()
         rend.recalculate_vector_field();
         
         if(api.flag_draw_grid) rend.grid_draw();
-        if(api.flag_draw_charges) rend.charges_draw();
         if(api.flag_draw_vector_field_e)rend.vector_field_draw();
+        if(api.flag_draw_charges) rend.charges_draw(api.flag_draw_mouse_charge);
 
-        api.handle_topbar(rend, camera);
+        if(api.flag_show_topbar) api.handle_topbar(rend, camera);
 
         api.process_keys(camera);
 
