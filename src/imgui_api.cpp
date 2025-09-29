@@ -81,12 +81,14 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         {
             ImGui::SeparatorText("Settings");
             ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
-            ImGui::SliderFloat("Rotation", &camera.rotation, 0.0f, 360.0f);
+            ImGui::SliderFloat("Rotation x", &camera.rotationx, 0.0f, 360.0f);
+            ImGui::SliderFloat("Rotation y", &camera.rotationy, 0.0f, 360.0f);
+            ImGui::SliderFloat("Rotation z", &camera.rotationz, 0.0f, 360.0f);
             ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
             if(ImGui::Button("Reset camera", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
             {
                 camera.translation[0] = 0.0f; camera.translation[1] = 0.0f;
-                camera.rotation = 0.0f;
+                camera.rotationz = 0.0f;
                 camera.scale = 1.0f;
             }
             ImGui::SeparatorText("Framerate");

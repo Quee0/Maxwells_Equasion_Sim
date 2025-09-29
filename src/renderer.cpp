@@ -14,7 +14,9 @@ void renderer::update_view(camera_data &new_camera)
 {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(glm::mat4(1.0f), glm::vec3(new_camera.translation[0], new_camera.translation[1], 0.0f));
-    model = glm::rotate(model, glm::radians(new_camera.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::rotate(model, glm::radians(new_camera.rotationx), glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::rotate(model, glm::radians(new_camera.rotationy), glm::vec3(0.0f, 1.0f, 0.0f));
+    model = glm::rotate(model, glm::radians(new_camera.rotationz), glm::vec3(0.0f, 0.0f, 1.0f));
     model = glm::scale(model, glm::vec3(new_camera.scale, new_camera.scale, 1.0f));
     view_mat = model;
 }
@@ -45,15 +47,8 @@ void renderer::add_charge(const glm::vec2 charge_pos, float _charge)
     m_charges.push_back(new_charge);
 }
 
-std::vector<charge>& renderer::get_charges()
-{
-    return m_charges;
-}
-
-void renderer::delete_charge(unsigned int i)
-{
-    m_charges.erase(m_charges.begin() + i);
-}
+std::vector<charge>& renderer::get_charges(){return m_charges;}
+void renderer::delete_charge(unsigned int i){m_charges.erase(m_charges.begin() + i);}
 
 float *renderer::get_intensity(){return &m_intensity;}
 float *renderer::get_radius_mod(){return &m_radius_mod;}
@@ -145,15 +140,19 @@ void renderer::grid_init(const unsigned int &width, const unsigned int &height, 
     {    
         grid_vertex.push_back(float(i));
         grid_vertex.push_back(0.0f);
+        grid_vertex.push_back(0.0f);
         grid_vertex.push_back(float(i));
         grid_vertex.push_back(float(height));
+        grid_vertex.push_back(0.0f);
     }
     for(int i=0; i<=height; i+=h_density)
     {
         grid_vertex.push_back(0.0f);
         grid_vertex.push_back(float(i));
+        grid_vertex.push_back(0.0f);
         grid_vertex.push_back(float(width));
         grid_vertex.push_back(float(i));
+        grid_vertex.push_back(0.0f);
     }
 
     std::vector<unsigned int> grid_ind;
@@ -166,7 +165,7 @@ void renderer::grid_init(const unsigned int &width, const unsigned int &height, 
     vertex_buffer grid_vb; // grid
 
     vertex_buffer_layout layout;
-    layout.push<float>(2);
+    layout.push<float>(3);
 
     grid_vb.load_data(grid_vertex.data(), grid_vertex.size()*sizeof(float), GL_STATIC_DRAW);
 

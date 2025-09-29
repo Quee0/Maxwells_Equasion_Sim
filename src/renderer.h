@@ -12,7 +12,9 @@
 struct camera_data
 {
     float translation[2] = {0.0f, 0.0f};
-    float rotation = 0.0f;
+    float rotationx = 0.0f;
+    float rotationy = 0.0f;
+    float rotationz = 0.0f;
     float scale = 1.0f;
 };
 
@@ -32,8 +34,8 @@ class renderer
 {
     private:
         glm::mat4 view_mat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-        glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -1.0f, 1.0f);
-
+        glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -float(conf::WIN_WIDTH), float(conf::WIN_WIDTH));
+        
         std::vector<charge> m_charges;
         float m_intensity = 7.4e12;
         float m_radius_mod = 12.0f;
