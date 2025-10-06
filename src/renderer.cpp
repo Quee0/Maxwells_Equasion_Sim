@@ -10,13 +10,19 @@ renderer::renderer(const char *vs_base_path, const char *fs_base_path, const cha
     m_charges.push_back(c);
 }
 
+void renderer::update_proj(bool &flag_ortho)
+{
+    if(flag_ortho){ proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -float(conf::WIN_WIDTH)*3, float(conf::WIN_WIDTH)*3);}
+    else          { proj_mat = glm::perspective(glm::radians(45.0f), float(conf::WIN_WIDTH) / float(conf::WIN_HEIGHT), 0.0001f, 100000.0f);}
+}
+
 void renderer::update_view(camera_data &new_camera)
 {
     glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(glm::mat4(1.0f), glm::vec3(new_camera.translation[0], new_camera.translation[1], 0.0f));
-    model = glm::rotate(model, glm::radians(new_camera.rotationx), glm::vec3(1.0f, 0.0f, 0.0f));
-    model = glm::rotate(model, glm::radians(new_camera.rotationy), glm::vec3(0.0f, 1.0f, 0.0f));
-    model = glm::rotate(model, glm::radians(new_camera.rotationz), glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::translate(glm::mat4(1.0f), glm::vec3(new_camera.translation[0], new_camera.translation[1], new_camera.translation[2]));
+    model = glm::rotate(model, glm::radians(new_camera.rotation[0]), glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::rotate(model, glm::radians(new_camera.rotation[1]), glm::vec3(0.0f, 1.0f, 0.0f));
+    model = glm::rotate(model, glm::radians(new_camera.rotation[2]), glm::vec3(0.0f, 0.0f, 1.0f));
     model = glm::scale(model, glm::vec3(new_camera.scale, new_camera.scale, 1.0f));
     view_mat = model;
 }

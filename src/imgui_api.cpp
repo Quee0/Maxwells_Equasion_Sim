@@ -1,5 +1,4 @@
 #include "imgui_api.h"
-#include <iostream>
 #include <string>
 
 imgui_api::imgui_api(GLFWwindow* &window)
@@ -80,15 +79,19 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
         if (ImGui::BeginMenu("Camera"))
         {
             ImGui::SeparatorText("Settings");
-            ImGui::SliderFloat2("X, Y", camera.translation, -800.0f, 800.0f);
-            ImGui::SliderFloat("Rotation x", &camera.rotationx, 0.0f, 360.0f);
-            ImGui::SliderFloat("Rotation y", &camera.rotationy, 0.0f, 360.0f);
-            ImGui::SliderFloat("Rotation z", &camera.rotationz, 0.0f, 360.0f);
+            ImGui::SliderFloat3("translation", camera.translation, -1800.0f,  1800.0f, "%.1f");
+            ImGui::SliderFloat3("Rotation", camera.rotation, -360.0f, 360.0f, "%.1f");
             ImGui::SliderFloat("Scale", &camera.scale, 0.1f, 10.0f);
             if(ImGui::Button("Reset camera", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
             {
-                camera.translation[0] = 0.0f; camera.translation[1] = 0.0f;
-                camera.rotationz = 0.0f;
+                camera.translation[0] = 0.0f; camera.translation[1] = 0.0f; camera.translation[2] = 0.0f;
+                camera.rotation[0] = 0.0f;    camera.rotation[1] = 0.0f;    camera.rotation[2] = 0.0f;
+                camera.scale = 1.0f;
+            }
+            if (ImGui::Button("Topdown camera", ImVec2(ImGui::GetContentRegionAvail().x, 0.0f)))
+            {
+                camera.translation[0] = -conf::WIN_WIDTH/2; camera.translation[1] = -conf::WIN_HEIGHT/2; camera.translation[2] = -1060.0f;
+                camera.rotation[0] = 0.0f;                  camera.rotation[1] = 0.0f;                   camera.rotation[2] = 0.0f;
                 camera.scale = 1.0f;
             }
             ImGui::SeparatorText("Framerate");
@@ -101,6 +104,8 @@ void imgui_api::handle_topbar(renderer &rend, camera_data &camera)
             ImGui::SliderFloat("Radius", rend.get_radius_mod(), 0.001, 1000, "%.3f");
             ImGui::SliderFloat("Intensity", rend.get_intensity(), 0e1, 1e35, "%.3e", ImGuiSliderFlags_Logarithmic);
             ImGui::SliderFloat("Charge smoothness", rend.get_circle_step(), 0.1, 15, "%.1f");
+            if( ImGui::Checkbox("Use ortho proj", &flag_ortho) ) rend.update_proj(flag_ortho);
+            ImGui::SeparatorText("Visibility");
             ImGui::Checkbox("Hide topbar", &flag_show_topbar); ImGui::SameLine(); ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f), "\"H\" to hide");
             ImGui::Checkbox("Draw charges", &flag_draw_charges);
             ImGui::Checkbox("Draw grid", &flag_draw_grid);

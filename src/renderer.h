@@ -11,10 +11,8 @@
 
 struct camera_data
 {
-    float translation[2] = {0.0f, 0.0f};
-    float rotationx = 0.0f;
-    float rotationy = 0.0f;
-    float rotationz = 0.0f;
+    float translation[3] = {0.0f, 0.0f, 0.0f};
+    float rotation[3] = {0.0f, 0.0f, 0.0f};
     float scale = 1.0f;
 };
 
@@ -34,8 +32,8 @@ class renderer
 {
     private:
         glm::mat4 view_mat = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-        glm::mat4 proj_mat = glm::ortho(0.0f, float(conf::WIN_WIDTH), 0.0f, float(conf::WIN_HEIGHT), -float(conf::WIN_WIDTH), float(conf::WIN_WIDTH));
-        
+        glm::mat4 proj_mat = glm::perspective(glm::radians(45.0f), float(conf::WIN_WIDTH) / float(conf::WIN_HEIGHT), 0.0001f, 100000.0f);
+
         std::vector<charge> m_charges;
         float m_intensity = 7.4e12;
         float m_radius_mod = 12.0f;
@@ -60,6 +58,7 @@ class renderer
     public:
         renderer(const char *vs_base_path, const char *fs_base_path, const char *vs_grid_path, const char *fs_grid_path, const char *vs_field_path, const char *fs_field_path);
 
+        void update_proj(bool &flag_ortho);
         void update_view(camera_data &new_camera);
         void update_mouse_pos_camera(glm::vec2 &mouse);
         void update_mouse_charge(glm::vec2 &mouse, float _charge);

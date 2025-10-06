@@ -20,6 +20,8 @@ class imgui_api{
         bool flag_draw_vector_field_e = true;
         bool flag_show_topbar = true;
 
+        bool flag_ortho = false;
+        
     public: 
         imgui_api(GLFWwindow* &window);
         ~imgui_api();
